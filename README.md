@@ -17,6 +17,49 @@
 
 </div>
 
+> **About this fork:** this is my self-hosted fork of [simplifaisoul/osiris](https://github.com/simplifaisoul/osiris) (MIT). All credit for OSIRIS goes to the original author. My addition is a fully local basemap setup, described below.
+
+## Self-hosted map setup (this fork)
+
+OSIRIS has no built-in map source: `/api/basemap` reads the world map from your own [Martin](https://martin.maplibre.org) tile server. This is how I run it on my machine, with no external map service.
+
+**1. Get the tools and the world map** (kept out of Git, see `.gitignore`)
+
+```
+basemap/
+  martin.exe        # Martin tile server (Windows build)
+  pmtiles.exe       # PMTiles CLI, used to fetch / inspect the world map
+  world.pmtiles     # Protomaps world basemap (~5 GB)
+  fonts/            # a glyph font for map labels
+  osiris/           # sprite folder (placeholder.svg)
+```
+
+**2. Start Martin on port 3002**
+
+```
+cd basemap
+martin.exe world.pmtiles --listen-addresses 127.0.0.1:3002 --font fonts --sprite osiris
+```
+
+**3. Point OSIRIS at it** in `.env.local`
+
+```
+BASEMAP_URL=http://127.0.0.1:3002
+BASEMAP_TILESET=world
+```
+
+**4. Run the app**
+
+```
+npm install
+npm run dev
+```
+
+The globe now loads every map tile from the local Martin server, and the Next.js app proxies the style, glyphs and sprite through `/api/basemap`.
+
+---
+
+
 ---
 
 ## Screenshots
